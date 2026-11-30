@@ -160,3 +160,5 @@ sphinx_*/
 # Halium build outputs
 /out/
 /dist/
+
+!.gitmodules
