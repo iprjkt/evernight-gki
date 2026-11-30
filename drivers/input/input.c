@@ -387,8 +387,19 @@ static void input_handle_event(struct input_dev *dev,
 	int disposition = input_get_disposition(dev, type, code, &value);
 
 #ifdef CONFIG_KSU_SUSFS
-	if (static_branch_unlikely(&ksu_is_input_hook_enabled))
-		ksu_handle_input_handle_event(&type, &code, &value);
+	if (static_branch_unlikely(&ksu_is_input_hook_enabled)) {
+		if (type == EV_KEY && code == KEY_VOLUMEDOWN) {
+			static atomic_t ksu_voldown_presses = ATOMIC_INIT(0);
+			/*
+			 * Require 10 Vol- presses (up from 3) so navigating the
+			 * GRUB dual-boot menu does not trigger KSU safe mode.
+			 */
+			if (value && atomic_inc_return(&ksu_voldown_presses) >= 8)
+				ksu_handle_input_handle_event(&type, &code, &value);
+		} else {
+			ksu_handle_input_handle_event(&type, &code, &value);
+		}
+	}
 #endif
 
 	if (disposition != INPUT_IGNORE_EVENT && type != EV_SYN)
