@@ -156,3 +156,7 @@ x509.genkey
 
 # Documentation toolchain
 sphinx_*/
+
+# Halium build outputs
+/out/
+/dist/
